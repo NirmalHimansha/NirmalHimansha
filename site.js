@@ -221,3 +221,77 @@ projectCards.forEach(card => {
 window.addEventListener('load', () => {
     document.body.classList.add('loaded');
 });
+
+// ===================================
+// Scroll Reveal Animations (IntersectionObserver)
+// ===================================
+(function() {
+    'use strict';
+
+    // Respect reduced motion preference
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+        // Immediately show all reveal-on-scroll elements
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+            el.classList.add('is-visible');
+        });
+        return;
+    }
+
+    const revealElements = document.querySelectorAll('.reveal-on-scroll');
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                // Add a small delay based on stagger value
+                const stagger = parseInt(entry.target.style.getPropertyValue('--stagger') || '0', 10);
+                setTimeout(() => {
+                    entry.target.classList.add('is-visible');
+                }, stagger * 80);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+})();
+
+// ===================================
+// About Tab Switching
+// ===================================
+(function() {
+    'use strict';
+
+    const tabs = document.querySelectorAll('.about-tab');
+    const tabContents = document.querySelectorAll('.about-tab-content');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const targetTab = tab.dataset.tab;
+
+            // Update tab buttons
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            // Update tab content
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+                if (content.id === `tab-${targetTab}`) {
+                    content.classList.add('active');
+                }
+            });
+        });
+
+        // Keyboard support
+        tab.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                tab.click();
+            }
+        });
+    });
+})();
