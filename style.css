@@ -216,8 +216,9 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
-  opacity: 0;
-  animation: pageLoadFade var(--duration-slower) var(--transition-base) forwards;
+  opacity: 1;
+  /* Animation is optional enhancement; visibility is guaranteed by the JS fallback below */
+  /* animation: pageLoadFade var(--duration-slower) var(--transition-base) forwards; */
 }
 
 @keyframes pageLoadFade {

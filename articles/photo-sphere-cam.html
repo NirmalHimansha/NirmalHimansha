@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Deep dive into Photo Sphere Cam: an Android app for capturing immersive 360° photo spheres using tile-based stitching with Voronoi blending, GPano XMP metadata, and sensor-fusion navigation built with Kotlin, Jetpack Compose, CameraX, and OpenGL ES.">
+    <title>Building Photo Sphere Cam: 360° Photo Capture on Android | Nirmal Himansha</title>
+    <link rel="shortcut icon" type="image/png" href="../wolf_4081853.png">
+    <link rel="stylesheet" href="../style.css?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google AdSense Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1824090788378805" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="../index.html#home" class="nav-logo">
+                <span class="logo-gradient">Nirmal Himansha</span>
+            </a>
+            <ul class="nav-menu" id="nav-menu">
+                <li class="nav-item"><a href="../index.html#home" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="../index.html#about" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="../index.html#skills" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="../index.html#projects" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="../index.html#services" class="nav-link">Services</a></li>
+                <li class="nav-item"><a href="../index.html#blog" class="nav-link active">Blog</a></li>
+                <li class="nav-item"><a href="../index.html#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="article-header">
+        <div class="container" style="max-width: 800px;">
+            <div class="blog-badge" style="position: static; display: inline-block; margin-bottom: var(--spacing-md);">Android Development</div>
+            <h1 class="section-title" style="font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; margin-bottom: var(--spacing-md);">
+                Building Photo Sphere Cam: 360° Photo Capture on Android
+            </h1>
+            <div class="blog-meta" style="font-size: var(--font-size-sm);">
+                <span><i class="far fa-calendar-alt"></i> December 2026</span>
+                <span><i class="far fa-clock"></i> 12 min read</span>
+                <span><i class="fas fa-user"></i> Nirmal Himansha</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Article Content -->
+    <main class="article-body" style="padding: var(--spacing-2xl) 0 var(--spacing-3xl);">
+        <div class="container" style="max-width: 800px;">
+            <div class="article-content-wrapper" style="color: var(--text-secondary); line-height: 1.8; font-size: var(--font-size-base);">
+
+                <p style="margin-bottom: var(--spacing-lg); font-size: var(--font-size-lg); color: var(--text-primary);">
+                    Capturing a true 360° photo sphere — an equirectangular projection compatible with Google Street View, Facebook 360, and every GPano-aware viewer — is surprisingly complex. It requires stitching dozens of overlapping frames, locking camera exposure across the full sphere, fusing accelerometer and gyroscope data for smooth pose tracking, and injecting precise XMP metadata so platforms recognize the result as a photo sphere rather than a flat panorama.
+                </p>
+                <p style="margin-bottom: var(--spacing-lg);">
+                    In this article, I walk through the architecture and implementation of <strong>Photo Sphere Cam</strong>, an open-source Android app built with Kotlin, Jetpack Compose (Material3), CameraX, OpenGL ES 2.0, and a custom stitching engine featuring Voronoi seam blending.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+1. The Problem Space: Why Photo Spheres Are Hard
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    A standard panorama captures a wide horizontal field of view. A photo sphere captures the <em>entire</em> sphere — 360° horizontally and 180° vertically — projected into a 2:1 equirectangular image (e.g., 8192×4096 at 8K). This introduces challenges that don't exist in flat photography:
+                </p>
+
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Tile management:</strong> At 8K resolution, a sphere needs ~60 tiles. Keeping them in memory without OOM requires a bounded LRU cache.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Seam blending:</strong> Naïve alpha blending creates visible ghosts and blur at tile boundaries. Voronoi-weight blending eliminates hard edges.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Camera consistency:</strong> Exposure, white balance, and focus must lock after frame 1 — otherwise the sphere flickers.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Pose tracking:</strong> Accelerometers drift; gyroscopes accumulate error. A complementary filter fuses both for smooth, drift-resistant orientation.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Metadata:</strong> Without GPano XMP injection, platforms treat the image as a regular photo.</li>
+                </ul>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+2. High-Level Architecture (MVI + StateFlow)
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The app follows Model-View-Intent (MVI) with Kotlin <code>StateFlow</code> as the single source of truth. This makes state predictable, testable, and easy to debug — critical when coordinating camera, sensor, and stitching pipelines simultaneously.
+                </p>
+
+                <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); overflow-x: auto; margin-bottom: var(--spacing-lg); font-size: var(--font-size-sm); line-height: 1.6;"><code>┌─────────────────────────────────────────────────────────────────┐
+│                         UI Layer (Compose)                      │
+│  CameraPreviewScreen • SphereViewerScreen • Settings/Gallery    │
+└────────────────────────┬────────────────────────────────────────┘
+                         │ StateFlow / Events
+┌────────────────────────▼────────────────────────────────────────┐
+│                      ViewModel (MVI)                            │
+│  SphereCamViewModel — capture session, stitching orchestration  │
+└────────────────────────┬────────────────────────────────────────┘
+           ┌─────────────┴─────────────┐
+           ▼                           ▼
+┌─────────────────────┐     ┌─────────────────────┐
+│  Camera Layer       │     │  Stitching Engine   │
+│  SphereCameraController              │  EquirectangularStitcher  │
+│  • CameraX bind (Preview+Capture+Analysis)  • Bounded LRU tile cache   │
+│  • 1× wide lens lock + Camera2 AE/AWB/AF    • Inverse ray projection     │
+│  • Live luma monitoring (ImageAnalysis)     • Voronoi weight blending    │
+└─────────────────────┘     └─────────────────────┘
+           │                           │
+           ▼                           ▼
+┌─────────────────────┐     ┌─────────────────────┐
+│  Sensor Fusion      │     │  GPano XMP Writer   │
+│  SensorFusionEngine │     │  GpanorXmpHelper    │
+│  • Accel + Gyro     │     │  • Pose (heading,   │
+│  • Complementary    │     │     pitch, roll)    │
+│  • Low-pass filter  │     │  • FoV, cropping,   │
+└─────────────────────┘     │     projection type │
+                            └─────────────────────┘</code></pre>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+3. Camera Layer: Locking AE/AWB/AF with CameraX + Camera2 Interop
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    CameraX simplifies the camera pipeline, but <code>CaptureRequest</code> control for AE/AWB/AF lock requires Camera2 interop. The <code>SphereCameraController</code> binds three use cases:
+                </p>
+
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Preview:</code> Jetpack Compose <code>PreviewView</code> for AR overlay</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>ImageCapture:</code> High-resolution JPEG tiles</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>ImageAnalysis:</code> Real-time luma monitoring for lighting guard</li>
+                </ul>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    After the first frame captures, the controller locks exposure, white balance, and focus via Camera2:
+                </p>
+
+                <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); overflow-x: auto; margin-bottom: var(--spacing-lg); font-size: var(--font-size-sm); line-height: 1.6;"><code>// Simplified: locking AE/AWB/AF via Camera2 interop
+camera.cameraControl.startRepeatingRequest(
+    CaptureRequest.Builder()
+        .set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON_LOCKED)
+        .set(CaptureRequest.CONTROL_AWB_MODE, CaptureRequest.CONTROL_AWB_MODE_OFF)
+        .set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+        .build()
+)</code></pre>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    The 1× wide lens is explicitly selected (avoiding ultrawide or telephoto) to ensure consistent FoV across all tiles. The <code>ImageAnalysis</code> use case runs a lightweight luma histogram on every frame — if scene luminance shifts &gt;1.25 EV under locked exposure, the UI warns the user to re-capture.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+4. Sensor Fusion: Complementary Filter for Drift-Resistant Pose
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The <code>SensorFusionEngine</code> fuses accelerometer (gravity vector, no drift but noisy) and gyroscope (smooth but drifts over time) using a complementary filter:
+                </p>
+
+                <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); overflow-x: auto; margin-bottom: var(--spacing-lg); font-size: var(--font-size-sm); line-height: 1.6;"><code>// Complementary filter: α controls trust in gyro vs accel
+// α ≈ 0.98 → trust gyro for short-term, accel for long-term drift correction
+val alpha = 0.98f
+
+fun update(gyro: FloatArray, accel: FloatArray, dt: Float): Orientation {
+    // Gyro integration (short-term)
+    val gyroAngle = orientation + gyro * dt
+
+    // Accel-derived absolute orientation (long-term)
+    val accelAngle = computeOrientationFromGravity(accel)
+
+    // Fused result
+    orientation = alpha * gyroAngle + (1 - alpha) * accelAngle
+
+    // Low-pass filter for extra smoothing
+    orientation = lerp(previousOrientation, orientation, 0.1f)
+    return orientation
+}</code></pre>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    This runs at sensor rate (~100–200 Hz) on a dedicated coroutine, publishing <code>StateFlow&lt;Orientation&gt;</code> to the ViewModel. The AR target overlay uses this for real-time reticle positioning; the stitching engine uses the recorded pose per frame for inverse ray projection.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+5. Stitching Engine: Inverse Ray Projection + Voronoi Blending
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The core of the app is <code>EquirectangularStitcher</code>. Each captured tile has a known camera pose (yaw, pitch, roll). To project a tile into equirectangular space:
+                </p>
+
+                <ol style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);">For each output pixel (θ, φ) in equirectangular coordinates, compute the corresponding ray direction.</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Rotate the ray by the tile's inverse pose to get local texture coordinates.</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Sample the tile's texture (bilinear filtering).</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Accumulate with Voronoi weight: <code>w = 1 / (1 + distance_to_nearest_seam)</code>.</li>
+                </ol>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    This weight function means pixels near tile centers contribute fully; pixels near seams blend smoothly with neighbors — eliminating the hard edges and ghosting typical of simple feathering.
+                </p>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    The <strong>Bounded LRU Tile Cache</strong> (max 60 tiles at 8K) prevents OOM. Tiles are evicted least-recently-used as new ones arrive during capture. Stitching runs on a background coroutine with progress callbacks to the UI.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+6. GPano XMP Metadata: Making It a Real Photo Sphere
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    Google's <a href="https://developers.google.com/streetview/spherical-metadata" style="color: var(--accent-primary);">GPano XMP specification</a> defines the metadata that tells platforms "this is a photo sphere." The <code>GpanorXmpHelper</code> injects:
+                </p>
+
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);"><code>GPano:ProjectionType=equirectangular</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);"><code>GPano:UsePanoramaViewer=True</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);"><code>GPano:PoseHeadingDegrees</code>, <code>PosePitchDegrees</code>, <code>PoseRollDegrees</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);"><code>GPano:FullPanoWidthPixels</code>, <code>FullPanoHeightPixels</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);"><code>GPano:CroppedAreaImageWidthPixels</code>, <code>CroppedAreaImageHeightPixels</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);"><code>GPano:CroppedAreaLeftPixels</code>, <code>CroppedAreaTopPixels</code></li>
+                </ul>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    Without this, Facebook, Google Photos, and Street View treat the JPEG as a flat image. The helper writes XMP into the JPEG's APP1 segment using a lightweight XML builder — no heavy ExifInterface dependency needed.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+7. OpenGL ES 2.0 Viewer: Gyro + Touch Navigation
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The <code>SphereViewerScreen</code> renders the equirectangular texture inside a sphere using OpenGL ES 2.0 (minimum API 29, runs on all target devices). A full-screen quad with a custom fragment shader samples the texture via spherical coordinates:
+                </p>
+
+                <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); overflow-x: auto; margin-bottom: var(--spacing-lg); font-size: var(--font-size-sm); line-height: 1.6;"><code>// Fragment shader (simplified)
+uniform sampler2D uTexture;
+varying vec2 vTexCoord;
+
+void main() {
+    // Convert texture coords to spherical direction
+    float theta = vTexCoord.x * 2.0 * PI;
+    float phi = vTexCoord.y * PI;
+
+    vec3 dir = vec3(
+        sin(phi) * cos(theta),
+        cos(phi),
+        sin(phi) * sin(theta)
+    );
+
+    // Apply viewer rotation (from gyro + touch)
+    dir = uRotationMatrix * dir;
+
+    // Convert back to equirectangular coords
+    float u = atan(dir.z, dir.x) / (2.0 * PI) + 0.5;
+    float v = acos(dir.y) / PI;
+
+    gl_FragColor = texture2D(uTexture, vec2(u, v));
+}</code></pre>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    Navigation combines:
+                </p>
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Touch drag:</strong> Rotates the sphere on Y/X axes</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Gyroscope:</strong> Real-time orientation from <code>SensorFusionEngine</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Pinch zoom:</strong> Adjusts FoV (min 30°, max 120°)</li>
+                </ul>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+8. Gallery & MediaStore Persistence
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    Completed spheres are saved to <code>MediaStore.Images.Media</code> (scoped storage, no <code>MANAGE_EXTERNAL_STORAGE</code> needed). The gallery screen shows:
+                </p>
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);">Thumbnails generated via <code>MediaStore.Images.Thumbnails</code></li>
+                    <li style="margin-bottom: var(--spacing-sm);">Resolution badges (4K / 6K / 8K)</li>
+                    <li style="margin-bottom: var(--spacing-sm);">EXIF/XMP preview dialog</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Share intent with GPano JPEG + <code>Delete</code> action</li>
+                </ul>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+9. Material3 Theming: ObservatoryNavy / SphereTeal Palette
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The app uses a custom Material3 color scheme optimized for dark environments (camera preview is naturally dark):
+                </p>
+
+                <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); overflow-x: auto; margin-bottom: var(--spacing-lg); font-size: var(--font-size-sm); line-height: 1.6;"><code>// Color.kt
+val DarkColorScheme = darkColorScheme(
+    primary = Color(0xFF00D4AA),      // SphereTeal
+    secondary = Color(0xFF00B8D4),    // SphereCyan
+    tertiary = Color(0xFFFFB300),     // SphereAmber
+    surface = Color(0xFF0A1628),      // ObservatoryNavy
+    surfaceContainerHighest = Color(0xFF12203A),
+    onPrimary = Color(0xFF000000),
+    onSurface = Color(0xFFE8F0FE),
+    // ... error, outline, etc.
+)</code></pre>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    Light mode derives automatically via <code>lightColorScheme()</code> with adjusted luminance. All Compose components (buttons, sliders, bottom sheets, dialogs) inherit the theme.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+10. Build, Test, and CI
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The project uses Gradle Kotlin DSL with a version catalog (<code>gradle/libs.versions.toml</code>):
+                </p>
+
+                <pre style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--spacing-lg); overflow-x: auto; margin-bottom: var(--spacing-lg); font-size: var(--font-size-sm); line-height: 1.6;"><code># Build commands
+./gradlew assembleDebug       # Debug APK
+./gradlew assembleRelease     # Signed release AAB
+./gradlew installDebug        # Install to connected device
+./gradlew test                # Unit tests (JVM)
+./gradlew connectedAndroidTest # Instrumented tests
+./gradlew lint                # Static analysis
+./gradlew ktlintCheck         # Code style
+./gradlew detekt              # Static analysis</code></pre>
+
+                <p style="margin-bottom: var(--spacing-md);">
+                    CI runs on GitHub Actions: lint → ktlint → detekt → unit tests → instrumented tests (on emulator) → build release AAB.
+                </p>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+11. Key Takeaways & Lessons Learned
+                </h2>
+
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Camera2 interop is essential</strong> for AE/AWB/AF lock precision — CameraX alone doesn't expose this.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Voronoi blending > feathering</strong> for tile stitching. The weight function is simple but produces seamless results.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Complementary filter + low-pass</strong> beats pure gyro or pure accel for phone-based pose tracking.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>GPano XMP is non-negotiable</strong> — without it, your sphere is just a wide JPEG.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>Bounded LRU cache</strong> is the only way to stitch 8K spheres on mobile without OOM.</li>
+                    <li style="margin-bottom: var(--spacing-sm);"><strong>OpenGL ES 2.0</strong> is still the pragmatic choice for a texture-on-sphere viewer — no Vulkan boilerplate, runs everywhere.</li>
+                </ul>
+
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+12. Future Work
+                </h2>
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                    <li style="margin-bottom: var(--spacing-sm);">HDR capture (bracketed exposures per tile → merge before stitch)</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Stereo photo spheres (dual-lens devices)</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Web-based viewer using Three.js for sharing links</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Auto-upload to Google Street View API</li>
+                    <li style="margin-bottom: var(--spacing-sm);">Video sphere capture (CameraX VideoCapture + frame extraction)</li>
+                </ul>
+
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: var(--spacing-2xl) 0;">
+
+                <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; margin-top: var(--spacing-xl);">
+                    <a href="https://github.com/NirmalHimansha/Photo-Sphere-Cam" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration: none;">
+                        <i class="fab fa-github"></i> View Source on GitHub
+                    </a>
+                    <a href="../index.html#projects" class="btn btn-secondary" style="text-decoration: none;">
+                        <i class="fas fa-arrow-left"></i> Back to Projects
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="logo-gradient">Nirmal Himansha</span>
+                    <p>IT Administrator & Web Developer | Homelab Enthusiast</p>
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com/NirmalHimansha" target="_blank" rel="noopener"><i class="fab fa-github"></i></a>
+                    <a href="https://linkedin.com/in/nirmalhimansha" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i></a>
+                    <a href="mailto:nirmalhimansha@gmail.com"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Nirmal Himansha. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../site.js"></script>
+</body>
+</html>
