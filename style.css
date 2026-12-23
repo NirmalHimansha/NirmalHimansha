@@ -366,6 +366,118 @@ ul {
   }
 }
 
+/* ===================================
+   Enhanced Scroll Reveal Keyframes
+   =================================== */
+
+/* Clip-path reveals */
+@keyframes revealClipTop {
+  from { clip-path: inset(100% 0 0 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes revealClipBottom {
+  from { clip-path: inset(0 0 100% 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes revealClipLeft {
+  from { clip-path: inset(0 100% 0 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes revealClipRight {
+  from { clip-path: inset(0 0 0 100%); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes revealClipCenter {
+  from { clip-path: inset(50% 50% 50% 50%); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* Scale + slide combinations */
+@keyframes scaleUpFade {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes scaleDownFade {
+  from { opacity: 0; transform: scale(1.1) translateY(-20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Parallax reveal */
+@keyframes parallaxReveal {
+  from { opacity: 0; transform: translateY(60px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Text line reveals */
+@keyframes textLineReveal {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Underline sweep */
+@keyframes underlineSweep {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Image mask reveals */
+@keyframes imageRevealMask {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+@keyframes imageRevealMaskReverse {
+  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+@keyframes imageRevealMaskVertical {
+  from { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+/* Blur to sharp */
+@keyframes blurToSharp {
+  from { opacity: 0; filter: blur(20px); transform: scale(1.05); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+
+/* Glitch text reveal */
+@keyframes glitchReveal {
+  0% { opacity: 0; transform: translateX(-10px) skewX(-10deg); filter: blur(5px); }
+  20% { opacity: 0.3; transform: translateX(5px) skewX(5deg); }
+  40% { opacity: 0.6; transform: translateX(-3px) skewX(-3deg); }
+  60% { opacity: 0.8; transform: translateX(2px) skewX(2deg); }
+  80% { opacity: 0.95; transform: translateX(-1px) skewX(-1deg); }
+  100% { opacity: 1; transform: translateX(0) skewX(0deg); filter: blur(0); }
+}
+
+/* Floating entrance */
+@keyframes floatIn {
+  0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+  60% { opacity: 1; transform: translateY(-8px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Staggered children base */
+@keyframes staggerChild {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Floating & Continuous Animations */
 @keyframes float {
   0%, 100% {
@@ -2650,6 +2762,394 @@ ul {
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* ===================================
+   Enhanced Scroll Reveal Variants
+   =================================== */
+
+/* Direction-aware reveals */
+.reveal-from-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-from-left.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-from-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-from-right.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-from-top {
+  opacity: 0;
+  transform: translateY(-60px);
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-from-top.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Clip-path reveals */
+.reveal-clip-top {
+  opacity: 0;
+  /* Note: clip-path removed from initial state for IntersectionObserver compatibility.
+     The clip-path reveal effect is applied via the is-visible class animation. */
+  transition:
+    opacity 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-clip-top.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  -webkit-clip-path: inset(0 0 0 0);
+}
+
+.reveal-clip-bottom {
+  opacity: 0;
+  /* Note: clip-path removed from initial state for IntersectionObserver compatibility.
+     The clip-path reveal effect is applied via the is-visible class animation. */
+  transition:
+    opacity 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-clip-bottom.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  -webkit-clip-path: inset(0 0 0 0);
+}
+
+.reveal-clip-left {
+  opacity: 0;
+  /* Note: clip-path removed from initial state for IntersectionObserver compatibility.
+     The clip-path reveal effect is applied via the is-visible class animation. */
+  transition:
+    opacity 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-clip-left.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  -webkit-clip-path: inset(0 0 0 0);
+}
+
+.reveal-clip-right {
+  opacity: 0;
+  /* Note: clip-path removed from initial state for IntersectionObserver compatibility.
+     The clip-path reveal effect is applied via the is-visible class animation. */
+  transition:
+    opacity 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-clip-right.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  -webkit-clip-path: inset(0 0 0 0);
+}
+
+.reveal-clip-center {
+  opacity: 0;
+  /* Note: clip-path removed from initial state for IntersectionObserver compatibility.
+     The clip-path reveal effect is applied via the is-visible class animation. */
+  transition:
+    opacity 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-clip-center.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  -webkit-clip-path: inset(0 0 0 0);
+}
+
+/* Scale + slide combinations */
+.reveal-scale-up {
+  opacity: 0;
+  transform: scale(0.9) translateY(20px);
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-scale-up.is-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.reveal-scale-down {
+  opacity: 0;
+  transform: scale(1.1) translateY(-20px);
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-scale-down.is-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Parallax reveal */
+.reveal-parallax {
+  opacity: 0;
+  transform: translateY(60px) scale(0.95);
+  transition:
+    opacity 0.9s var(--ease-out-smooth),
+    transform 0.9s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-parallax.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Blur to sharp */
+.reveal-blur {
+  opacity: 0;
+  filter: blur(20px);
+  transform: scale(1.05);
+  transition:
+    opacity 0.8s var(--ease-out-smooth),
+    filter 0.8s var(--ease-out-smooth),
+    transform 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-blur.is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+/* Float in */
+.reveal-float {
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition:
+    opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-float.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 3D flip reveals */
+.reveal-flip-x {
+  opacity: 0;
+  transform: perspective(1000px) rotateX(-90deg);
+  transform-origin: center bottom;
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-flip-x.is-visible {
+  opacity: 1;
+  transform: perspective(1000px) rotateX(0);
+}
+
+.reveal-flip-y {
+  opacity: 0;
+  transform: perspective(1000px) rotateY(-90deg);
+  transform-origin: center center;
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 120ms);
+}
+
+.reveal-flip-y.is-visible {
+  opacity: 1;
+  transform: perspective(1000px) rotateY(0);
+}
+
+/* Image mask reveals */
+.reveal-image-mask {
+  overflow: hidden;
+}
+
+.reveal-image-mask img {
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  transition: clip-path 1.2s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 150ms);
+}
+
+.reveal-image-mask.is-visible img {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.reveal-image-mask-reverse {
+  overflow: hidden;
+}
+
+.reveal-image-mask-reverse img {
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  transition: clip-path 1.2s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 150ms);
+}
+
+.reveal-image-mask-reverse.is-visible img {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.reveal-image-mask-vertical {
+  overflow: hidden;
+}
+
+.reveal-image-mask-vertical img {
+  clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+  transition: clip-path 1.2s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 150ms);
+}
+
+.reveal-image-mask-vertical.is-visible img {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Staggered children container */
+.reveal-stagger-children {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-stagger-children > * {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.6s var(--ease-out-smooth),
+    transform 0.6s var(--ease-out-smooth);
+}
+
+.reveal-stagger-children.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Text line reveals */
+.reveal-text-lines {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-text-lines > * {
+  opacity: 0;
+  transform: translateY(100%);
+  clip-path: inset(0 0 100% 0);
+  transition:
+    opacity 0.7s var(--ease-out-smooth),
+    transform 0.7s var(--ease-out-smooth),
+    clip-path 0.7s var(--ease-out-smooth);
+}
+
+.reveal-text-lines.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0 0);
+}
+
+/* Underline sweep for headings */
+.reveal-underline {
+  position: relative;
+  overflow: hidden;
+}
+
+.reveal-underline::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: var(--gradient-primary);
+  transition: width 0.8s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms + 300ms);
+}
+
+.reveal-underline.is-visible::after {
+  width: 100%;
+}
+
+/* ===================================
+   Scroll-Progress Indicators
+   =================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--gradient-primary);
+  z-index: 9999;
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.scroll-progress-vertical {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--gradient-primary);
+  z-index: 9999;
+  transform-origin: center top;
+  transform: scaleY(0);
+  pointer-events: none;
+}
+
+/* ===================================
+   Counter Animations
+   =================================== */
+.reveal-counter {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s var(--ease-out-smooth),
+    transform 0.6s var(--ease-out-smooth);
+  transition-delay: calc(var(--stagger, 0) * 100ms);
+}
+
+.reveal-counter.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.counter-value {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
 }
 
 /* ===================================

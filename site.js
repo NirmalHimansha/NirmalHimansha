@@ -231,21 +231,66 @@ window.addEventListener('load', () => {
     // Respect reduced motion preference
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // All reveal selector patterns
+    const revealSelectors = [
+        '.reveal-on-scroll',
+        '.reveal-from-left',
+        '.reveal-from-right',
+        '.reveal-from-top',
+        '.reveal-clip-top',
+        '.reveal-clip-bottom',
+        '.reveal-clip-left',
+        '.reveal-clip-right',
+        '.reveal-clip-center',
+        '.reveal-scale-up',
+        '.reveal-scale-down',
+        '.reveal-parallax',
+        '.reveal-blur',
+        '.reveal-float',
+        '.reveal-flip-x',
+        '.reveal-flip-y',
+        '.reveal-image-mask',
+        '.reveal-image-mask-reverse',
+        '.reveal-image-mask-vertical',
+        '.reveal-stagger-children',
+        '.reveal-text-lines',
+        '.reveal-underline',
+        '.reveal-counter'
+    ];
+
     if (prefersReducedMotion) {
-        // Immediately show all reveal-on-scroll elements
-        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
-            el.classList.add('is-visible');
+        // Immediately show all reveal elements
+        revealSelectors.forEach(selector => {
+            document.querySelectorAll(selector).forEach(el => {
+                el.classList.add('is-visible');
+            });
         });
         return;
     }
 
-    const revealElements = document.querySelectorAll('.reveal-on-scroll');
+    // Collect all reveal elements
+    const revealElements = [];
+    revealSelectors.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => revealElements.push(el));
+    });
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 // Add a small delay based on stagger value
                 const stagger = parseInt(entry.target.style.getPropertyValue('--stagger') || '0', 10);
+
+                // Stagger children if container
+                if (entry.target.classList.contains('reveal-stagger-children') ||
+                    entry.target.classList.contains('reveal-text-lines')) {
+                    const children = Array.from(entry.target.children);
+                    children.forEach((child, index) => {
+                        setTimeout(() => {
+                            child.classList.add('is-visible');
+                        }, stagger * 80 + index * 100);
+                    });
+                }
+
                 setTimeout(() => {
                     entry.target.classList.add('is-visible');
                 }, stagger * 80);
@@ -258,6 +303,82 @@ window.addEventListener('load', () => {
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
+})();
+
+// ===================================
+// Scroll Progress Indicator
+// ===================================
+(function() {
+    'use strict';
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    // Create horizontal progress bar
+    const progressBar = document.createElement('div');
+    progressBar.className = 'scroll-progress';
+    document.body.appendChild(progressBar);
+
+    // Create vertical progress bar (optional - for long pages)
+    const progressBarVertical = document.createElement('div');
+    progressBarVertical.className = 'scroll-progress-vertical';
+    document.body.appendChild(progressBarVertical);
+
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrollPercent = scrollTop / docHeight;
+
+        progressBar.style.transform = `scaleX(${scrollPercent})`;
+        progressBarVertical.style.transform = `scaleY(${scrollPercent})`;
+    }, { passive: true });
+})();
+
+// ===================================
+// Counter Animation
+// ===================================
+(function() {
+    'use strict';
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const counters = document.querySelectorAll('.reveal-counter .counter-value');
+
+    const counterObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = entry.target;
+                const targetValue = parseInt(target.dataset.count, 10) || parseInt(target.textContent, 10);
+                const duration = 2000; // 2 seconds
+                const startTime = performance.now();
+
+                function animateCounter(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    // Easing function
+                    const easedProgress = 1 - Math.pow(1 - progress, 3);
+                    const currentValue = Math.floor(easedProgress * targetValue);
+
+                    target.textContent = currentValue.toLocaleString();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animateCounter);
+                    } else {
+                        target.textContent = targetValue.toLocaleString();
+                    }
+                }
+
+                requestAnimationFrame(animateCounter);
+                observer.unobserve(target);
+            }
+        });
+    }, {
+        threshold: 0.5,
+        rootMargin: '0px 0px -50px 0px'
+    });
+
+    counters.forEach(counter => counterObserver.observe(counter));
 })();
 
 // ===================================
