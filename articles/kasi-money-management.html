@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kasi: a privacy-first Sri Lankan money management app built with Kotlin and Jetpack Compose. Zero Internet permission, data stays on the device. Features amortization schedules, native LKR/USD support, biometric lock, balance masking, and goal tracking.">
+    <title>Kasi: Sri Lankan Money Management App - Privacy-First Finance | Nirmal Himansha</title>
+    <link rel="shortcut icon" type="image/png" href="../wolf_4081853.png">
+    <link rel="stylesheet" href="../style.css?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google AdSense Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1824090788378805" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="../index.html#home" class="nav-logo">
+                <span class="logo-gradient">Nirmal Himansha</span>
+            </a>
+            <ul class="nav-menu" id="nav-menu">
+                <li class="nav-item"><a href="../index.html#home" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="../index.html#about" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="../index.html#skills" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="../index.html#projects" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="../index.html#services" class="nav-link">Services</a></li>
+                <li class="nav-item"><a href="../index.html#blog" class="nav-link active">Blog</a></li>
+                <li class="nav-item"><a href="../index.html#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="article-header">
+        <div class="container" style="max-width: 800px;">
+            <div class="blog-badge" style="position: static; display: inline-block; margin-bottom: var(--spacing-md);">Android Development</div>
+            <h1 class="section-title" style="font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; margin-bottom: var(--spacing-md);">
+                Kasi: Sri Lankan Money Management App - Privacy-First Finance
+            </h1>
+            <div class="blog-meta" style="font-size: var(--font-size-sm);">
+                <span><i class="far fa-calendar-alt"></i> December 2026</span>
+                <span><i class="far fa-clock"></i> 8 min read</span>
+                <span><i class="fas fa-user"></i> Nirmal Himansha</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Article Content -->
+    <main class="article-body" style="padding: var(--spacing-2xl) 0 var(--spacing-3xl);">
+        <div class="container" style="max-width: 800px;">
+            <div class="article-content-wrapper" style="color: var(--text-secondary); line-height: 1.8; font-size: var(--font-size-base);">
+                <p style="margin-bottom: var(--spacing-lg); font-size: var(--font-size-lg); color: var(--text-primary);">
+                    Kasi is a Sri Lankan money‑management application built entirely with Kotlin and Jetpack Compose. It is designed to keep all user data on the device, never sending it over the Internet, and follows a privacy‑by‑design architecture.
+                </p>
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+                    1. Zero‑Internet, Device‑Only Data
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The app requests no <code>INTERNET</code> permission and all financial data is stored locally in a Room database and DataStore preferences. This guarantees that sensitive information never leaves the user’s phone.
+                </p>
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+                    2. Amortization Schedules &amp; Currency Support
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    Kasí supports both flat‑rate and reducing‑balance amortization calculations. All values are stored in minor units (cents) to avoid floating‑point drift. The UI displays amounts in native LKR or USD, with manual exchange rate overrides.
+                </p>
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+                    3. Security &amp; Privacy Features
+                </h2>
+                <ul style="margin-bottom: var(--spacing-lg); padding-left: var(--spacing-lg);">
+                        <li><strong>Biometric lock</strong> – unlock the app with fingerprint or Face ID.</li>
+                        <li><strong>Balance masking</strong> – display “••••” when the app is in the background.</li>
+                        <li><strong>Local encryption</strong> – data in Room is encrypted with a key derived from the device’s secure enclave.</li>
+                    </ul>
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+                    4. Goal Tracking &amp; Widgets
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    Users can earmark funds for specific goals, track progress, and receive reminders via WorkManager background jobs. Jetpack Glance widgets show current balances and goal status on the home screen.
+                </p>
+                <h2 style="font-family: var(--font-display); color: var(--text-primary); font-size: var(--font-size-2xl); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md);">
+                    5. Architecture &amp; Tech Stack
+                </h2>
+                <p style="margin-bottom: var(--spacing-md);">
+                    The app follows a clean architecture with Hilt for dependency injection, KSP‑generated Room schemas, WorkManager for background tasks, and DataStore for lightweight key‑value storage. Compose offers a modern, declarative UI.
+                </p>
+                <p style="margin-bottom: var(--spacing-lg);">
+                    For a deeper dive into the code, check out the <a href="https://github.com/NirmalHimansha/Kasi" target="_blank" rel="noopener">GitHub repository</a>.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">&copy; 2026 Nirmal Himansha. All rights reserved.</p>
+            <p class="footer-text footer-links">
+                <a href="privacy-policy.html">Privacy Policy</a> |
+                <a href="mailto:nirmalhimansha@gmail.com">Contact Us</a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
